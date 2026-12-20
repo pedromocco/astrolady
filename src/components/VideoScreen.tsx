@@ -55,7 +55,7 @@ export function VideoScreen({
 
       <div className="relative z-10 flex max-w-md flex-col items-center gap-8">
         <p className="animate-poem-reveal-slow font-romantic text-[32px] leading-[1.32] font-medium italic text-[#fcf8f0] drop-shadow-[0_4px_26px_rgba(246,206,104,0.28)] sm:text-[38px]">
-          Cierra los ojos y escucha esto conmigo.
+          Cierra los ojos...
         </p>
 
         {/* Manual play trigger only when browser blocks unmuted autoplay or playback is paused */}
