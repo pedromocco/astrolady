@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif-romantic: "Cormorant Garamond", Georgia, serif;
+  --font-sans-ui: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-plum-deep: #140921;
+  --color-plum-mid: #271241;
+  --color-purple-royal: #4c237c;
+  --color-lavender-soft: #e9dcf7;
+  --color-gold-warm: #f6ce68;
+  --color-gold-deep: #d49f2a;
+  --color-ivory-soft: #fcf8f0;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background-color: #140921;
+    color: #fcf8f0;
+    font-family: var(--font-sans-ui);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior: none;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-romantic {
+  font-family: var(--font-serif-romantic);
+}
+
+/* Wind-like screen transition animations */
+@keyframes windEnterNext {
+  0% {
+    opacity: 0;
+    transform: translate3d(52px, -10px, 0) scale(1.02);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes windExitNext {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-64px, 8px, 0) scale(0.985);
+    filter: blur(10px);
+  }
+}
+
+@keyframes windEnterPrev {
+  0% {
+    opacity: 0;
+    transform: translate3d(-52px, 8px, 0) scale(1.02);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes windExitPrev {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(64px, -10px, 0) scale(0.985);
+    filter: blur(10px);
+  }
+}
+
+.wind-enter-next {
+  animation: windEnterNext 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wind-exit-next {
+  animation: windExitNext 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.wind-enter-prev {
+  animation: windEnterPrev 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wind-exit-prev {
+  animation: windExitPrev 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Lockscreen wrong PIN shake */
+@keyframes pinShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  18% { transform: translate3d(-12px, 0, 0); }
+  36% { transform: translate3d(12px, 0, 0); }
+  54% { transform: translate3d(-9px, 0, 0); }
+  72% { transform: translate3d(9px, 0, 0); }
+  88% { transform: translate3d(-4px, 0, 0); }
+}
+
+.animate-pin-shake {
+  animation: pinShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Slow ambient breathing for romantic orbs */
+@keyframes slowFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -14px, 0) scale(1.04); }
+}
+
+.animate-slow-float {
+  animation: slowFloat 9s ease-in-out infinite;
+}
+
+/* Slow drift for floating particles */
+@keyframes windPetal {
+  0% {
+    transform: translate3d(-10vw, 105vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(110vw, -12vh, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+.animate-wind-petal {
+  animation: windPetal var(--petal-duration, 18s) linear var(--petal-delay, 0s) infinite;
+}
+
+/* Slow fade in for stage messages */
+@keyframes poemReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+.animate-poem-reveal {
+  animation: poemReveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-poem-reveal-slow {
+  animation: poemReveal 2.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Solar orbit rotation */
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbitCounterSpin {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+/* Subtle waveform bar oscillation when voice message plays */
+@keyframes wavePulse {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes sunPulse {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+/* Envelope flap perspective */
+.envelope-perspective {
+  perspective: 1100px;
+}
+
+.envelope-flap {
+  transform-origin: top center;
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  backface-visibility: hidden;
+}
+
+.envelope-flap-open {
+  transform: rotateX(180deg);
+}
+
+/* Romantic scroll area inside unfolded letter */
+.letter-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.letter-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.letter-scroll::-webkit-scrollbar-thumb {
+  background: rgba(76, 35, 124, 0.28);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wind-enter-next,
+  .wind-exit-next,
+  .wind-enter-prev,
+  .wind-exit-prev,
+  .animate-slow-float,
+  .animate-wind-petal,
+  .animate-poem-reveal,
+  .animate-poem-reveal-slow {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    filter: none !important;
+  }
+}
