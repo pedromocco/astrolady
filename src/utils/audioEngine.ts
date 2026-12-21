@@ -23,7 +23,9 @@ const VIDA_PASADA_ARPEGGIOS: readonly (readonly number[])[] = [
 ];
 
 const ARPEGGIO_STEP_PATTERN = [0, 1, 2, 3, 4, 5, 4, 3];
-const STEP_INTERVAL_MS = 460;
+const STEP_INTERVAL_SEC = 0.46;
+const LOOKAHEAD_INTERVAL_MS = 75;
+const SCHEDULE_AHEAD_SEC = 0.24;
 
 class VidaPasadaAudioEngine {
   private ctx: AudioContext | null = null;
@@ -33,12 +35,25 @@ class VidaPasadaAudioEngine {
   private wetGainNode: GainNode | null = null;
   private convolverNode: ConvolverNode | null = null;
 
-  private intervalId: number | null = null;
+  private schedulerId: number | null = null;
+  private nextNoteTime = 0;
   private chordIdx = 0;
   private stepIdx = 0;
   private started = false;
   private currentScreen = 0;
   private duckedForAudio = false;
+
+  /**
+   * Eagerly builds AudioContext and reverb impulse response at startup so the
+   * first keypress and unlock transition play without any compilation delay.
+   */
+  public preload(): void {
+    try {
+      this.ensureContext();
+    } catch {
+      // Safe fallback when browser restricts AudioContext before user gesture
+    }
+  }
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -59,7 +74,7 @@ class VidaPasadaAudioEngine {
       this.masterGain.gain.value = 0.0001;
 
       this.convolverNode = this.ctx.createConvolver();
-      this.convolverNode.buffer = this.createLushImpulseResponse(this.ctx, 3.6, 2.5);
+      this.convolverNode.buffer = this.createLushImpulseResponse(this.ctx, 2.7, 2.4);
 
       // Signal routing: notes -> filter -> (dry + convolver->wet) -> masterGain -> destination
       this.filterNode.connect(this.dryGainNode);
@@ -94,9 +109,14 @@ class VidaPasadaAudioEngine {
     return impulse;
   }
 
-  private playNoteFrequency(freq: number, velocity: number, durationSec: number): void {
+  private playNoteFrequency(
+    freq: number,
+    velocity: number,
+    durationSec: number,
+    startTime?: number
+  ): void {
     if (!this.ctx || !this.filterNode) return;
-    const now = this.ctx.currentTime;
+    const when = Math.max(this.ctx.currentTime, startTime ?? this.ctx.currentTime);
 
     // Warm electric-harp blend: pure sine body + soft triangle harmonic
     const oscA = this.ctx.createOscillator();
@@ -104,27 +124,27 @@ class VidaPasadaAudioEngine {
     const env = this.ctx.createGain();
 
     oscA.type = 'sine';
-    oscA.frequency.setValueAtTime(freq, now);
+    oscA.frequency.setValueAtTime(freq, when);
 
     oscB.type = 'triangle';
-    oscB.frequency.setValueAtTime(freq * 2, now);
+    oscB.frequency.setValueAtTime(freq * 2, when);
 
     const harmonicGain = this.ctx.createGain();
-    harmonicGain.gain.setValueAtTime(0.18, now);
+    harmonicGain.gain.setValueAtTime(0.19, when);
 
-    env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(velocity, now + 0.032);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.linearRampToValueAtTime(velocity, when + 0.032);
+    env.gain.exponentialRampToValueAtTime(0.0001, when + durationSec);
 
     oscA.connect(env);
     oscB.connect(harmonicGain);
     harmonicGain.connect(env);
     env.connect(this.filterNode);
 
-    oscA.start(now);
-    oscB.start(now);
-    oscA.stop(now + durationSec + 0.05);
-    oscB.stop(now + durationSec + 0.05);
+    oscA.start(when);
+    oscB.start(when);
+    oscA.stop(when + durationSec + 0.06);
+    oscB.stop(when + durationSec + 0.06);
   }
 
   /**
@@ -150,18 +170,18 @@ class VidaPasadaAudioEngine {
       const baseMix = computeAudioMixForScreen(SCREEN_INDEX.LOCKSCREEN);
 
       this.filterNode.frequency.cancelScheduledValues(now);
-      this.filterNode.frequency.setTargetAtTime(baseMix.filterHz + safeIdx * 240 + 480, now, 0.04);
+      this.filterNode.frequency.setTargetAtTime(baseMix.filterHz + safeIdx * 240 + 520, now, 0.04);
 
       this.wetGainNode.gain.cancelScheduledValues(now);
       this.wetGainNode.gain.setTargetAtTime(0.68, now, 0.04);
 
       this.dryGainNode.gain.cancelScheduledValues(now);
-      this.dryGainNode.gain.setTargetAtTime(0.62, now, 0.04);
+      this.dryGainNode.gain.setTargetAtTime(0.68, now, 0.04);
 
       this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setTargetAtTime(0.28, now, 0.025);
+      this.masterGain.gain.setTargetAtTime(0.36, now, 0.025);
 
-      this.playNoteFrequency(freq, 0.48, 1.45);
+      this.playNoteFrequency(freq, 0.56, 1.45);
     };
 
     if (ctx.state === 'suspended') {
@@ -185,14 +205,31 @@ class VidaPasadaAudioEngine {
       });
     }
 
-    this.applyMix(screenIndex, 0.9);
+    this.applyMix(screenIndex, 0.85);
 
     if (!this.started) {
       this.started = true;
-      this.triggerArpeggioNote();
-      this.intervalId = window.setInterval(() => {
-        this.triggerArpeggioNote();
-      }, STEP_INTERVAL_MS);
+      this.nextNoteTime = ctx.currentTime + 0.04;
+      this.runScheduler();
+      this.schedulerId = window.setInterval(() => {
+        this.runScheduler();
+      }, LOOKAHEAD_INTERVAL_MS);
+    }
+  }
+
+  private runScheduler(): void {
+    if (!this.ctx || !this.filterNode) return;
+    if (this.ctx.state !== 'running') return;
+    if (this.currentScreen >= SCREEN_INDEX.VIDEO) return;
+
+    // Prevent catch-up burst if tab was temporarily backgrounded
+    if (this.nextNoteTime < this.ctx.currentTime - 0.1) {
+      this.nextNoteTime = this.ctx.currentTime + 0.02;
+    }
+
+    while (this.nextNoteTime < this.ctx.currentTime + SCHEDULE_AHEAD_SEC) {
+      this.scheduleArpeggioNote(this.nextNoteTime);
+      this.nextNoteTime += STEP_INTERVAL_SEC;
     }
   }
 
@@ -200,7 +237,7 @@ class VidaPasadaAudioEngine {
     this.currentScreen = screenIndex;
     if (!this.ctx) return;
 
-    const fadeSec = screenIndex >= SCREEN_INDEX.VIDEO ? 1.15 : 1.45;
+    const fadeSec = screenIndex >= SCREEN_INDEX.VIDEO ? 1.15 : 1.35;
     this.applyMix(screenIndex, fadeSec);
   }
 
@@ -226,17 +263,13 @@ class VidaPasadaAudioEngine {
     this.dryGainNode.gain.setTargetAtTime(params.dryGain, now, rampDurationSec * 0.4);
   }
 
-  private triggerArpeggioNote(): void {
-    if (!this.ctx || !this.filterNode) return;
-    if (this.ctx.state !== 'running') return;
-    if (this.currentScreen >= SCREEN_INDEX.VIDEO) return;
-
+  private scheduleArpeggioNote(startTime: number): void {
     const chord = VIDA_PASADA_ARPEGGIOS[this.chordIdx % VIDA_PASADA_ARPEGGIOS.length];
     const noteIndex = ARPEGGIO_STEP_PATTERN[this.stepIdx % ARPEGGIO_STEP_PATTERN.length];
     const freq = chord[noteIndex];
-    const velocity = noteIndex === 0 ? 0.55 : noteIndex === 5 ? 0.42 : 0.34;
+    const velocity = noteIndex === 0 ? 0.62 : noteIndex === 5 ? 0.48 : 0.4;
 
-    this.playNoteFrequency(freq, velocity, 1.85);
+    this.playNoteFrequency(freq, velocity, 1.85, startTime);
 
     this.stepIdx++;
     if (this.stepIdx >= ARPEGGIO_STEP_PATTERN.length) {
@@ -252,14 +285,14 @@ class VidaPasadaAudioEngine {
   public setDucked(ducked: boolean): void {
     if (this.duckedForAudio === ducked) return;
     this.duckedForAudio = ducked;
-    this.applyMix(this.currentScreen, ducked ? 0.38 : 0.72);
+    this.applyMix(this.currentScreen, ducked ? 0.35 : 0.65);
   }
 
   public dispose(): void {
     this.duckedForAudio = false;
-    if (this.intervalId !== null) {
-      window.clearInterval(this.intervalId);
-      this.intervalId = null;
+    if (this.schedulerId !== null) {
+      window.clearInterval(this.schedulerId);
+      this.schedulerId = null;
     }
     if (this.ctx) {
       this.ctx.close().catch(() => {});

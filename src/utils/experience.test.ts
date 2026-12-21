@@ -10,6 +10,7 @@ import {
   LOCKSCREEN_ERROR_HINT,
   MEDIA_ASSETS,
   PROPOSAL_ACCEPTED_TEXT,
+  PROPOSAL_TEXT,
   SCREEN_INDEX,
   SOLAR_MESSAGES,
   TOTAL_SCREENS,
@@ -53,6 +54,8 @@ test('computeAudioMixForScreen increases gain & filter cutoff, decreases reverb,
   const s6 = computeAudioMixForScreen(SCREEN_INDEX.VIDEO);
   const s7 = computeAudioMixForScreen(SCREEN_INDEX.PROPOSAL);
 
+  assert.ok(s0.gain >= 0.15);
+  assert.ok(s5.gain >= 0.45);
   assert.ok(s0.gain < s2.gain && s2.gain < s5.gain);
   assert.ok(s0.filterHz < s2.filterHz && s2.filterHz < s5.filterHz);
   assert.ok(s0.reverbWet > s2.reverbWet && s2.reverbWet > s5.reverbWet);
@@ -69,10 +72,19 @@ test('computeDodgePosition moves button meaningfully within bounds', () => {
   assert.ok(Math.hypot(next.x, next.y) > 40);
 });
 
-test('exact content counts, proposal text, and uploaded media paths match specification', () => {
+test('exact content counts, proposal text, solar messages, and uploaded media paths match specification', () => {
   assert.equal(SOLAR_MESSAGES.length, 6);
+  assert.equal(SOLAR_MESSAGES[0], 'Fuiste la primera en demostrarme amor inocente');
+  assert.equal(
+    SOLAR_MESSAGES[5],
+    'No siempre fui bueno con las palabras, pero exactamente en este momento, mataría por volver a sentirte conmigo durmiendo debajo de las sábanas'
+  );
   assert.equal(WEATHER_STAGES.length, 5);
   assert.equal(buildWhatsAppUrl(), 'https://wa.me/584141857541');
+  assert.equal(
+    PROPOSAL_TEXT,
+    'Dejemos el pasado atrás… ¿Quieres un 2027 donde solamente seamos tú y yo?'
+  );
   assert.equal(PROPOSAL_ACCEPTED_TEXT, 'Sabia que dirias que si ❤️');
   assert.equal(MEDIA_ASSETS.pedroAvatar, '/assets/aistudio/foto_de_perfil_pantalla_1_0a6907b2.jpg');
   assert.equal(MEDIA_ASSETS.ganasRemixAudio, '/assets/aistudio/Ganas_remix_c37d4a8d.mp3');

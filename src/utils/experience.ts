@@ -33,12 +33,12 @@ export const MEDIA_ASSETS = {
 } as const;
 
 export const SOLAR_MESSAGES = [
-  'El amor más intenso',
-  'La niña que lo dio todo por mí',
-  'El amor más sincero y puro',
-  'Lleno de música y de chocolates',
-  'Lleno de lujuria',
-  'Tantos chocolates y tanto amor',
+  'Fuiste la primera en demostrarme amor inocente',
+  'Realmente sentí que me amaste con todas tus fuerzas',
+  'Eres el dominio de mi hipocampo entero',
+  'Aún te tengo en mis brazos y verte dormida en mi pecho',
+  'Tengo tatuado como asoman tus frenillos cuando entreabres los labios',
+  'No siempre fui bueno con las palabras, pero exactamente en este momento, mataría por volver a sentirte conmigo durmiendo debajo de las sábanas',
 ] as const;
 
 export interface WeatherStage {
@@ -88,7 +88,7 @@ export const LETTER_TEXT =
   'Tal vez no sea tan fácil para ti dejar el pasado atrás, pero quiero que mires hacia adelante conmigo porque para mí 2027 quiero que estés a mi lado. Te daré la paciencia que necesitas, la ternura y el cariño que te calentará y el amor tan puro que te arropará el corazón y te protegerá. Haberte conocido fue una de las experiencias más intensas que he tenido y realmente amarte es un privilegio para mí. Puedes decir lo que quieras de ti pero para mí no te hace falta más nada. Te amo un mundo y me siento muy enamorado de ti';
 
 export const PROPOSAL_TEXT =
-  'te gustaría dejar el pasado atrás y comenzar un 2027 donde seamos solamente tu y yo?';
+  'Dejemos el pasado atrás… ¿Quieres un 2027 donde solamente seamos tú y yo?';
 
 export interface PinCheckResult {
   valid: boolean;
@@ -141,10 +141,10 @@ export function computeAudioMixForScreen(screenIndex: number): AudioMixParams {
   const clamped = Math.max(0, Math.min(SCREEN_INDEX.LETTER, screenIndex));
   const progress = clamped / SCREEN_INDEX.LETTER; // 0 .. 1
 
-  const gain = Number((0.11 + progress * 0.25).toFixed(3));
+  const gain = Number((0.16 + progress * 0.30).toFixed(3));
   const filterHz = Math.round(420 + Math.pow(progress, 1.35) * 7400);
   const reverbWet = Number((0.86 - progress * 0.68).toFixed(3));
-  const dryGain = Number((0.28 + progress * 0.66).toFixed(3));
+  const dryGain = Number((0.32 + progress * 0.64).toFixed(3));
 
   return { gain, filterHz, reverbWet, dryGain };
 }

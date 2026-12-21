@@ -16,7 +16,8 @@ interface OrbitSlot {
 
 const ORBIT_SLOTS: readonly OrbitSlot[] = SOLAR_MESSAGES.map((_, index) => ({
   ring: index % 2 === 0 ? 'outer' : 'inner',
-  baseAngleRad: (index * Math.PI) / 3,
+  // Place index 5 (the longest message) cleanly at top center (-PI/2)
+  baseAngleRad: -Math.PI / 2 + ((index + 1) % 6) * (Math.PI / 3),
   isGold: index % 2 === 0,
 }));
 
@@ -25,7 +26,7 @@ export function SolarSystemScreen() {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const nodeRefs = useRef<(HTMLDivElement | null)[]>([]);
   const pausedRef = useRef(false);
-  const angleRef = useRef(-Math.PI / 6);
+  const angleRef = useRef(0);
 
   pausedRef.current = focusedIndex !== null;
 
@@ -38,27 +39,26 @@ export function SolarSystemScreen() {
       lastTime = time;
 
       if (!pausedRef.current) {
-        angleRef.current += dt * 0.14; // Serene, unified solar drift — zero collisions
+        angleRef.current += dt * 0.06; // Gentle, readable solar orbit — zero overlap
       }
 
       const stage = stageRef.current;
       if (stage) {
         const w = stage.clientWidth;
         const h = stage.clientHeight;
-        // Bound horizontally so 134px-wide message cards never clip past viewport edges
-        const rxBase = Math.max(94, Math.min(185, w / 2 - 70));
-        const ryBase = Math.max(204, Math.min(246, h / 2 - 38));
+        // Tall mobile-friendly ellipse so top/bottom and left/right cards never overlap
+        const rxBase = Math.max(102, Math.min(188, w / 2 - 74));
+        const ryBase = Math.max(236, Math.min(276, h / 2 - 34));
 
         ORBIT_SLOTS.forEach((slot, idx) => {
           const el = nodeRefs.current[idx];
           if (!el) return;
 
           const theta = slot.baseAngleRad + angleRef.current;
-          const ringScale = slot.ring === 'outer' ? 1.0 : 0.8;
-          const x = Math.cos(theta) * rxBase * ringScale;
-          const y = Math.sin(theta) * ryBase * ringScale;
+          const x = Math.cos(theta) * rxBase;
+          const y = Math.sin(theta) * ryBase;
           const depth = (Math.sin(theta) + 1) / 2;
-          const scale = 0.94 + depth * 0.08;
+          const scale = 0.96 + depth * 0.06;
 
           el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
           el.style.zIndex = `${Math.round(12 + depth * 12)}`;
@@ -118,20 +118,20 @@ export function SolarSystemScreen() {
       {/* Centered responsive elliptical solar system stage */}
       <div
         ref={stageRef}
-        className="relative z-10 flex h-[540px] w-full max-w-[540px] items-center justify-center sm:h-[580px] sm:max-w-[580px]"
+        className="relative z-10 flex h-[600px] w-full max-w-[540px] items-center justify-center sm:h-[640px] sm:max-w-[580px]"
       >
         {/* Subtle inner & outer elliptical orbital tracks */}
         <svg
           aria-hidden="true"
-          viewBox="0 0 400 540"
+          viewBox="0 0 400 600"
           className="pointer-events-none absolute inset-0 h-full w-full"
           preserveAspectRatio="xMidYMid meet"
         >
           <ellipse
             cx="200"
-            cy="270"
-            rx="112"
-            ry="152"
+            cy="300"
+            rx="96"
+            ry="184"
             fill="none"
             stroke="rgba(252,248,240,0.14)"
             strokeWidth="1"
@@ -139,9 +139,9 @@ export function SolarSystemScreen() {
           />
           <ellipse
             cx="200"
-            cy="270"
-            rx="148"
-            ry="224"
+            cy="300"
+            rx="126"
+            ry="252"
             fill="none"
             stroke="rgba(246,206,104,0.14)"
             strokeWidth="1"
@@ -165,6 +165,7 @@ export function SolarSystemScreen() {
         {SOLAR_MESSAGES.map((message, index) => {
           const slot = ORBIT_SLOTS[index];
           const isFocused = focusedIndex === index;
+          const isLong = message.length > 75;
 
           return (
             <div
@@ -175,26 +176,35 @@ export function SolarSystemScreen() {
               className="pointer-events-none absolute will-change-transform"
               style={{
                 transform: 'translate3d(0, 0, 0)',
+                zIndex: isFocused ? 50 : undefined,
               }}
             >
               <button
                 type="button"
                 onClick={() => setFocusedIndex(isFocused ? null : index)}
-                className={`pointer-events-auto flex w-[126px] flex-col items-center rounded-2xl border px-2 py-2 text-center backdrop-blur-md transition-all duration-300 focus-visible:outline-2 focus-visible:outline-[#f6ce68] sm:w-[152px] sm:px-3 ${
+                className={`pointer-events-auto flex flex-col items-center rounded-2xl border px-2.5 py-2 text-center backdrop-blur-md transition-all duration-300 focus-visible:outline-2 focus-visible:outline-[#f6ce68] ${
+                  isLong ? 'w-[228px] sm:w-[264px]' : 'w-[146px] sm:w-[172px]'
+                } ${
                   isFocused
-                    ? 'scale-110 border-[#f6ce68] bg-[#2a1246]/95 shadow-[0_12px_36px_rgba(246,206,104,0.34)]'
+                    ? 'scale-110 border-[#f6ce68] bg-[#2a1246]/96 shadow-[0_14px_40px_rgba(246,206,104,0.38)]'
                     : slot.isGold
-                      ? 'border-[#f6ce68]/42 bg-[#23103a]/82 hover:border-[#f6ce68]/80'
-                      : 'border-[#d5b8f0]/38 bg-[#1b0d2d]/82 hover:border-[#e9dcf7]/75'
+                      ? 'border-[#f6ce68]/42 bg-[#23103a]/86 hover:border-[#f6ce68]/80'
+                      : 'border-[#d5b8f0]/38 bg-[#1b0d2d]/86 hover:border-[#e9dcf7]/75'
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className={`mb-1 h-1.5 w-1.5 rounded-full ${
+                  className={`mb-1 h-1.5 w-1.5 shrink-0 rounded-full ${
                     slot.isGold ? 'bg-[#f6ce68]' : 'bg-[#d5b8f0]'
                   }`}
                 />
-                <span className="font-romantic text-[14.5px] leading-[1.2] font-medium text-[#fcf8f0] sm:text-[16px]">
+                <span
+                  className={`font-romantic font-medium text-[#fcf8f0] ${
+                    isLong
+                      ? 'text-[11px] leading-[1.2] sm:text-[13px]'
+                      : 'text-[12.5px] leading-[1.2] sm:text-[14.5px]'
+                  }`}
+                >
                   {message}
                 </span>
               </button>

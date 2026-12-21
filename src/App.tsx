@@ -10,6 +10,11 @@ import { VideoScreen } from './components/VideoScreen';
 import { ProposalScreen } from './components/ProposalScreen';
 import { audioEngine } from './utils/audioEngine';
 import {
+  disposePreloadedAudio,
+  preloadAllImages,
+  preloadRemixAudio,
+} from './utils/preload';
+import {
   clampScreenIndex,
   SCREEN_INDEX,
   TOTAL_SCREENS,
@@ -38,6 +43,7 @@ declare global {
           events?: {
             onReady?: () => void;
             onStateChange?: (event: { data: number }) => void;
+            onError?: () => void;
           };
         }
       ) => YTPlayerInstance;
@@ -63,6 +69,7 @@ export default function App() {
   const [letterOpened, setLetterOpened] = useState(false);
   const [nextReady, setNextReady] = useState(false);
   const [messengerInteracted, setMessengerInteracted] = useState(false);
+  const [preloadedAudioUrl, setPreloadedAudioUrl] = useState<string | null>(null);
 
   const ytMountRef = useRef<HTMLDivElement | null>(null);
   const ytPlayerRef = useRef<YTPlayerInstance | null>(null);
@@ -70,18 +77,34 @@ export default function App() {
   const currentScreenRef = useRef<number>(SCREEN_INDEX.LOCKSCREEN);
   currentScreenRef.current = currentScreen;
 
+  // Preload images, MP3 audio blob, and Web Audio reverb buffer silently on boot
+  useEffect(() => {
+    let active = true;
+    audioEngine.preload();
+    preloadAllImages().catch(() => {});
+    preloadRemixAudio().then((objectUrl) => {
+      if (active && objectUrl) {
+        setPreloadedAudioUrl(objectUrl);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Keep audio engine cleanly synchronized with current screen
   useEffect(() => {
     audioEngine.setScreen(currentScreen);
   }, [currentScreen]);
 
-  // Clean up audio engine on unmount
+  // Clean up audio engine and blob cache on unmount
   useEffect(() => {
     return () => {
       if (transitionTimerRef.current !== null) {
         window.clearTimeout(transitionTimerRef.current);
       }
       audioEngine.dispose();
+      disposePreloadedAudio();
     };
   }, []);
 
@@ -209,6 +232,12 @@ export default function App() {
               setYtPlaying(false);
             }
           },
+          onError: () => {
+            if (!cancelled) {
+              setYtPlaying(false);
+              setYtReady(false);
+            }
+          },
         },
       });
     };
@@ -309,6 +338,7 @@ export default function App() {
           <MessengerScreen
             isActive={currentScreen === SCREEN_INDEX.MESSENGER}
             onAudioInteract={handleMessengerAudioInteract}
+            preloadedAudioUrl={preloadedAudioUrl}
           />
         );
       case SCREEN_INDEX.REVEAL:

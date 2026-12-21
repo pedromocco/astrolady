@@ -28,7 +28,7 @@ export function RevealScreen({ revealed, onReveal }: RevealScreenProps) {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.08) 45%, rgba(10,5,18,0.88) 100%)',
+              'linear-gradient(180deg, rgba(10,5,18,0.72) 0%, rgba(10,5,18,0.22) 32%, rgba(0,0,0,0.06) 65%, rgba(10,5,18,0.42) 100%)',
           }}
         />
       </div>
@@ -53,11 +53,11 @@ export function RevealScreen({ revealed, onReveal }: RevealScreenProps) {
         </button>
       </div>
 
-      {/* Revealed bottom caption */}
+      {/* Revealed top caption */}
       {revealed && (
-        <div className="animate-poem-reveal pointer-events-none absolute inset-x-0 bottom-24 z-10 mx-auto max-w-lg px-7 text-center">
-          <p className="font-romantic text-[28px] leading-[1.32] font-medium text-[#fcf8f0] drop-shadow-[0_2px_18px_rgba(0,0,0,0.65)] sm:text-[34px]">
-            Viviría una de las experiencias más intensas de amor que me marcaría durante años
+        <div className="animate-poem-reveal pointer-events-none absolute inset-x-0 top-14 z-10 mx-auto max-w-lg px-7 text-center sm:top-16">
+          <p className="font-romantic text-[32px] leading-[1.28] font-medium text-[#fcf8f0] [text-shadow:0_3px_18px_rgba(0,0,0,0.88),0_1px_6px_rgba(0,0,0,0.92)] sm:text-[38px]">
+            Marcarías profundamente mi vida
           </p>
         </div>
       )}

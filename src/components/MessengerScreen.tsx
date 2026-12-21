@@ -7,13 +7,18 @@ import { RomanticBackdrop } from './RomanticBackdrop';
 interface MessengerScreenProps {
   isActive: boolean;
   onAudioInteract?: () => void;
+  preloadedAudioUrl?: string | null;
 }
 
 const WAVE_BARS = [
   14, 24, 18, 32, 22, 36, 28, 16, 30, 38, 24, 18, 34, 26, 20, 32, 28, 14, 22, 30, 18, 12,
 ];
 
-export function MessengerScreen({ isActive, onAudioInteract }: MessengerScreenProps) {
+export function MessengerScreen({
+  isActive,
+  onAudioInteract,
+  preloadedAudioUrl,
+}: MessengerScreenProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -80,8 +85,8 @@ export function MessengerScreen({ isActive, onAudioInteract }: MessengerScreenPr
 
       <audio
         ref={audioRef}
-        src={MEDIA_ASSETS.ganasRemixAudio}
-        preload="metadata"
+        src={preloadedAudioUrl || MEDIA_ASSETS.ganasRemixAudio}
+        preload="auto"
         onLoadedMetadata={(e) => {
           const d = e.currentTarget.duration;
           if (Number.isFinite(d) && d > 0) setDuration(d);
