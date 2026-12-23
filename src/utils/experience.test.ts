@@ -80,7 +80,11 @@ test('exact content counts, proposal text, solar messages, and uploaded media pa
     'No siempre fui bueno con las palabras, pero exactamente en este momento, mataría por volver a sentirte conmigo durmiendo debajo de las sábanas'
   );
   assert.equal(WEATHER_STAGES.length, 5);
-  assert.equal(buildWhatsAppUrl(), 'https://wa.me/584141857541');
+  const expectedWaUrl = `https://wa.me/584141857541?text=${encodeURIComponent(
+    'Había hecho esto antes de haber tomado mi decisión.\n\nJoseris, tu tiempo es tuyo; y mi cariño también. Si algún día decides amar, espero que me encuentres.'
+  )}`;
+  assert.equal(buildWhatsAppUrl(), expectedWaUrl);
+  assert.equal(buildWhatsAppUrl('584141857541', ''), 'https://wa.me/584141857541');
   assert.equal(
     PROPOSAL_TEXT,
     'Dejemos el pasado atrás… ¿Quieres un 2027 donde solamente seamos tú y yo?'

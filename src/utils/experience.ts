@@ -186,9 +186,19 @@ export function computeDodgePosition(
   return best;
 }
 
-export function buildWhatsAppUrl(phone: string = WHATSAPP_PHONE): string {
+export const WHATSAPP_MESSAGE =
+  'Había hecho esto antes de haber tomado mi decisión.\n\nJoseris, tu tiempo es tuyo; y mi cariño también. Si algún día decides amar, espero que me encuentres.';
+
+export function buildWhatsAppUrl(
+  phone: string = WHATSAPP_PHONE,
+  message: string = WHATSAPP_MESSAGE
+): string {
   const digits = phone.replace(/[^\d]/g, '');
-  return `https://wa.me/${digits}`;
+  const trimmed = message.trim();
+  if (!trimmed) {
+    return `https://wa.me/${digits}`;
+  }
+  return `https://wa.me/${digits}?text=${encodeURIComponent(trimmed)}`;
 }
 
 export function formatAudioTime(seconds: number): string {

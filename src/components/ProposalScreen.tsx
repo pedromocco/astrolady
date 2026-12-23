@@ -46,18 +46,19 @@ export function ProposalScreen() {
     const height = canvas.clientHeight;
     const colors = ['#f6ce68', '#ffdf85', '#c084fc', '#e9d5ff', '#f472b6', '#fcf8f0'];
 
-    const burst: HeartParticle[] = Array.from({ length: 85 }, (_, i) => {
-      const angle = (Math.PI * 2 * i) / 85 + (Math.random() - 0.5) * 0.4;
-      const speed = 2.6 + Math.random() * 6.8;
+    const burst: HeartParticle[] = Array.from({ length: 48 }, (_, i) => {
+      const angle = (Math.PI * 2 * i) / 48 + (Math.random() - 0.5) * 0.4;
+      const speed = 3.8 + Math.random() * 6.8;
+      const radius = 56 + Math.random() * 52;
       return {
-        x: width * 0.5 + (Math.random() - 0.5) * 40,
-        y: height * 0.54 + (Math.random() - 0.5) * 30,
+        x: width * 0.5 + Math.cos(angle) * radius,
+        y: height * 0.52 + Math.sin(angle) * radius,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 3.6,
-        size: 10 + Math.random() * 16,
+        vy: Math.sin(angle) * speed - 3.0,
+        size: 10 + Math.random() * 14,
         rot: (Math.random() - 0.5) * 0.8,
         vRot: (Math.random() - 0.5) * 0.06,
-        alpha: 1,
+        alpha: 0.62,
         color: colors[i % colors.length],
       };
     });
@@ -149,12 +150,12 @@ export function ProposalScreen() {
     >
       <RomanticBackdrop variant="candle" />
 
-      {/* Hearts burst canvas */}
+      {/* Hearts burst canvas behind text and buttons so nothing is obscured */}
       <canvas
         ref={canvasRef}
         data-testid="hearts-canvas"
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-20 h-full w-full"
+        className="pointer-events-none fixed inset-0 z-[5] h-full w-full"
       />
 
       {/* Romantic centerpiece */}
@@ -195,7 +196,7 @@ export function ProposalScreen() {
           </div>
         ) : (
           <div className="animate-poem-reveal mt-10 flex flex-col items-center gap-6">
-            <p className="font-romantic text-[28px] leading-[1.3] font-medium text-[#f6ce68] drop-shadow-[0_2px_16px_rgba(246,206,104,0.35)] sm:text-[32px]">
+            <p className="font-romantic text-[28px] leading-[1.3] font-medium text-[#f6ce68] [text-shadow:0_2px_18px_rgba(14,5,26,0.92),0_0_16px_rgba(246,206,104,0.35)] sm:text-[32px]">
               {PROPOSAL_ACCEPTED_TEXT}
             </p>
             <a
@@ -203,10 +204,10 @@ export function ProposalScreen() {
               href={whatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[54px] items-center gap-2.5 rounded-full bg-gradient-to-r from-[#f6ce68] to-[#e4ab2d] px-8 py-3.5 text-[15px] font-semibold text-[#220e38] shadow-[0_14px_38px_rgba(246,206,104,0.45)] transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fcf8f0]"
+              className="inline-flex min-h-[54px] min-w-[204px] items-center justify-center gap-2.5 rounded-full border border-[#fff2c2]/55 bg-gradient-to-r from-[#f6ce68] via-[#f8da85] to-[#e4ab2d] px-8 py-3.5 text-[16px] leading-none font-semibold tracking-wide whitespace-nowrap text-[#220e38] shadow-[0_12px_32px_rgba(246,206,104,0.38),inset_0_1px_0_rgba(255,255,255,0.55)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fcf8f0]"
             >
-              <MessageCircle className="h-5 w-5" aria-hidden="true" />
-              WhatsApp
+              <MessageCircle className="h-5 w-5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+              <span>Presiona aquí</span>
             </a>
           </div>
         )}
@@ -223,7 +224,7 @@ export function ProposalScreen() {
           aria-hidden="true"
           tabIndex={-1}
         >
-          WhatsApp
+          Presiona aquí
         </a>
       )}
     </section>
