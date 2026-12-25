@@ -187,7 +187,7 @@ export function computeDodgePosition(
 }
 
 export const WHATSAPP_MESSAGE =
-  'Había hecho esto antes de haber tomado mi decisión.\n\nJoseris, tu tiempo es tuyo; y mi cariño también. Si algún día decides amar, espero que me encuentres.';
+  ' ';
 
 export function buildWhatsAppUrl(
   phone: string = WHATSAPP_PHONE,
